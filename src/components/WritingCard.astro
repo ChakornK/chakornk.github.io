@@ -1,0 +1,21 @@
+---
+const { writing } = Astro.props;
+---
+
+<div class="relative min-w-0 border-t first:border-t-0 border-border" role="listitem" data-writing-id={writing.id}>
+  <div class="pointer-events-none absolute inset-0 bg-background" data-writing-bg={writing.id}></div>
+  <a
+    href={`/writings/${writing.id}`}
+    class="group relative flex flex-col py-5 text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-text focus-visible:outline-offset-4"
+  >
+    <h2
+      class="m-0 max-w-full self-start text-xl font-medium leading-[1.35] text-pretty decoration-1 underline-offset-[0.2em] group-hover:underline group-focus-visible:underline"
+      data-writing-title={writing.id}
+    >
+      {writing.name}
+    </h2>
+    <p class="m-0 text-sm leading-[1.6] text-[var(--color-muted)] [overflow-wrap:anywhere]" data-writing-desc={writing.id}>
+      {writing.description}
+    </p>
+  </a>
+</div>

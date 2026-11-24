@@ -4,46 +4,53 @@ import { registerStickyHeader, updateHeader } from "./projects/stickyHeader";
 const cache = new Map<string, string>();
 const supportsVT = !!document.startViewTransition;
 
-const PROJECT_TRANSITION_ATTRIBUTES = [
-  "data-project-bg",
-  "data-project-img",
-  "data-project-title",
-  "data-project-desc",
-  "data-project-links",
-  "data-project-chips",
-] as const;
+const ENTRY_TRANSITION_PARTS = {
+  project: ["bg", "img", "title", "desc", "links", "chips"],
+  writing: ["bg", "title", "desc"],
+} as const;
 
-const getProjectIdFromUrl = (url: string): string | null => {
-  const path = new URL(url, location.origin).pathname;
-  const match = path.match(/^\/projects\/([^/]+)/);
-  return match ? match[1] : null;
+type Entry = {
+  kind: keyof typeof ENTRY_TRANSITION_PARTS;
+  id: string;
 };
 
-const applyTransitionNames = (projectId: string): void => {
-  for (const attr of PROJECT_TRANSITION_ATTRIBUTES) {
-    const element = document.querySelector(`[${attr}="${projectId}"]`);
+const getEntryFromUrl = (url: string): Entry | null => {
+  const path = new URL(url, location.origin).pathname;
+  const match = path.match(/^\/(projects|writings)\/([^/]+)\/?$/);
+  if (!match) return null;
+  return { kind: match[1] === "projects" ? "project" : "writing", id: match[2] };
+};
+
+const applyTransitionNames = (entry: Entry): void => {
+  const entryId = CSS.escape(entry.id);
+  for (const part of ENTRY_TRANSITION_PARTS[entry.kind]) {
+    const transitionName = `${entry.kind}-${part}`;
+    const element = document.querySelector(`[data-${transitionName}="${entryId}"]`);
     if (!element) continue;
-    const transitionName = attr.replace(/^data-/, "");
     (element as HTMLElement).style.viewTransitionName = transitionName;
   }
 
-  const awardChips = document.querySelectorAll(`[data-chip-award^="${projectId}-"]`);
+  if (entry.kind !== "project") return;
+
+  const awardChips = document.querySelectorAll(`[data-chip-award^="${entryId}-"]`);
   awardChips.forEach((el, index) => {
     (el as HTMLElement).style.viewTransitionName = `chip-award-${index}`;
   });
 
-  const skillChips = document.querySelectorAll(`[data-chip-skill^="${projectId}-"]`);
+  const skillChips = document.querySelectorAll(`[data-chip-skill^="${entryId}-"]`);
   skillChips.forEach((el, index) => {
     (el as HTMLElement).style.viewTransitionName = `chip-skill-${index}`;
   });
 };
 
 const clearTransitionNames = (): void => {
-  for (const attr of PROJECT_TRANSITION_ATTRIBUTES) {
-    const elements = document.querySelectorAll(`[${attr}]`);
-    elements.forEach((el) => {
-      (el as HTMLElement).style.viewTransitionName = "";
-    });
+  for (const [kind, parts] of Object.entries(ENTRY_TRANSITION_PARTS)) {
+    for (const part of parts) {
+      const elements = document.querySelectorAll(`[data-${kind}-${part}]`);
+      elements.forEach((el) => {
+        (el as HTMLElement).style.viewTransitionName = "";
+      });
+    }
   }
 
   const allChips = document.querySelectorAll("[data-chip-award], [data-chip-skill]");
@@ -70,9 +77,9 @@ const swap = async (url: string, push = true): Promise<void> => {
   document.dispatchEvent(new Event("nav:before-nav"));
   saveScrollPos(new URL(previousUrl, location.origin).pathname);
 
-  const currentProjectId = getProjectIdFromUrl(previousUrl);
-  const targetProjectId = getProjectIdFromUrl(url);
-  const isProjectNavigation = currentProjectId !== null || targetProjectId !== null;
+  const currentEntry = getEntryFromUrl(previousUrl);
+  const targetEntry = getEntryFromUrl(url);
+  const isEntryNavigation = currentEntry !== null || targetEntry !== null;
 
   const html = await fetchDoc(url);
   const doc = new DOMParser().parseFromString(html, "text/html");
@@ -97,7 +104,7 @@ const swap = async (url: string, push = true): Promise<void> => {
     history[push ? "pushState" : "replaceState"]({}, "", url);
   };
 
-  if (!supportsVT || !isProjectNavigation) {
+  if (!supportsVT || !isEntryNavigation) {
     doSwap();
     restorePos();
     clearTransitionNames();
@@ -106,20 +113,24 @@ const swap = async (url: string, push = true): Promise<void> => {
     return;
   }
 
-  const activeProjectId = targetProjectId ?? (doc.querySelector(`[data-project-bg="${currentProjectId}"]`) && currentProjectId);
-  if (activeProjectId) applyTransitionNames(activeProjectId);
+  const activeEntry = targetEntry ?? (
+    currentEntry && doc.querySelector(`[data-${currentEntry.kind}-title="${CSS.escape(currentEntry.id)}"]`)
+      ? currentEntry
+      : null
+  );
+  if (activeEntry) applyTransitionNames(activeEntry);
 
   const vt = document.startViewTransition(() => {
     doSwap();
     restorePos(targetPathname);
-    if (activeProjectId) {
-      applyTransitionNames(activeProjectId);
+    if (activeEntry) {
+      applyTransitionNames(activeEntry);
       registerStickyHeader(document);
     }
   });
   vt.ready.then(() => {
-    if (targetProjectId) {
-      document.getElementById("project-content")?.classList.add("fade-in");
+    if (targetEntry?.kind === "project") {
+      document.getElementById("entry-content")?.classList.add("fade-in");
     }
   });
   vt.finished.then(() => {

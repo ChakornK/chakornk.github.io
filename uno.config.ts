@@ -20,6 +20,8 @@ export default defineConfig({
       "surface-on-background": "var(--color-surface-on-background)",
       "text": "var(--color-text)",
       "highlight": "var(--color-highlight)",
+      "border": "var(--color-border)",
+      "muted": "var(--color-muted)",
     },
   },
   rules: [

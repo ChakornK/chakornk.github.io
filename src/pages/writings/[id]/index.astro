@@ -1,0 +1,56 @@
+---
+import Layout from "@/layouts/Layout.astro";
+
+import type { GetStaticPaths } from "astro";
+import ChipList from "@/components/ChipList.astro";
+
+const writings = import.meta.glob("/content/writings/*.md", { eager: true });
+const writing = Object.entries(writings).find(([k, p]) => k.split("/").slice(-1)[0].split(".")[0] === Astro.params.id)![1];
+const { Content, frontmatter } = writing as Record<string, any>;
+const writingId = Astro.params.id;
+
+export const getStaticPaths = (() => {
+  const matches = import.meta.glob("/content/writings/*.md", { eager: true });
+  const projects = Object.keys(matches).map((p) => p.split("/").slice(-1)[0].split(".")[0]);
+  return projects.map((p) => ({ params: { id: p } }));
+}) satisfies GetStaticPaths;
+---
+
+<Layout title={frontmatter.name} description={frontmatter.description} class="entry-page">
+  <div class="bg-background pointer-events-none fixed inset-0 top-14 -z-10 opacity-0" data-writing-bg={writingId}></div>
+  <div id="project-header" class="sticky top-14 z-20 flex flex-col-reverse pb-2 transition-all duration-200 sm:flex-row">
+    <div class="h-px w-full sm:h-auto sm:w-px" data-writing-img={writingId}></div>
+    <div class="relative w-full">
+      {/* Sizing placeholder */}
+      <div aria-hidden="true" class="invisible -mx-px">
+        <div class="entry-title-row">
+          <p class="page-title">{frontmatter.name}</p>
+        </div>
+        <div class="entry-summary-block">
+          <p class="entry-summary">{frontmatter.description}</p>
+        </div>
+      </div>
+
+      {/* Overlap the sticky edges by a pixel to cover subpixel seams. */}
+      {/* -mx-px for better optical alignment */}
+      <div class="absolute left-0 right-0 top-0 -mx-px -translate-y-px" id="project-header-visible">
+        <div class="entry-title-row bg-background">
+          <h1 class="page-title transition-[font-size] duration-200" data-writing-title={writingId}>
+            {frontmatter.name}
+          </h1>
+        </div>
+        <div class="entry-summary-block bg-background">
+          <p class="entry-summary transition-[font-size]" data-writing-desc={writingId}>
+            {frontmatter.description}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    id="entry-content"
+    class="prose prose-slate prose-img:max-h-96 prose-img:max-w-full prose-img:object-contain relative z-10"
+  >
+    <Content />
+  </div>
+</Layout>

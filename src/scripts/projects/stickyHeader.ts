@@ -7,10 +7,10 @@ export const updateHeader = (document: Document, scrollY: number) => {
   const title = header?.querySelector("h1");
   const subtitle = header?.querySelector("p");
 
-  if (header && collapse && collapseBg && title && subtitle) {
+  if (header && title && subtitle) {
     const isCompact = scrollY > SCROLL_THRESHOLD;
-    collapse.style.opacity = isCompact ? "0" : "1";
-    collapseBg.style.height = isCompact ? "0" : "100%";
+    if (collapse) collapse.style.opacity = isCompact ? "0" : "1";
+    if (collapseBg) collapseBg.style.height = isCompact ? "0" : "100%";
     title.style.fontSize = isCompact ? "var(--type-title-compact)" : "var(--type-title)";
     subtitle.style.fontSize = isCompact ? "var(--type-label)" : "var(--type-body)";
   }
@@ -27,7 +27,6 @@ export const registerStickyHeader = (document: Document) => {
     main.setAttribute("data-shr", "true");
 
     scrollListener = () => updateHeader(document, window.scrollY);
-    // updateHeader(document, window.scrollY);
     document.addEventListener("scroll", scrollListener);
   } else {
     if (scrollListener == null) return;
@@ -39,3 +38,4 @@ export const registerStickyHeader = (document: Document) => {
 };
 
 registerStickyHeader(document);
+document.addEventListener("nav:page-load", () => registerStickyHeader(document));

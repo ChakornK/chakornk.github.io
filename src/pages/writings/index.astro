@@ -1,0 +1,23 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import WritingCard from "@/components/WritingCard.astro";
+
+const matches = import.meta.glob("/content/writings/*.md", { eager: true });
+const writings = Object.entries(matches)
+  .map(([k, p]) => ({
+    id: k.split("/").slice(-1)[0].split(".")[0],
+    ...(p as { frontmatter: any }).frontmatter,
+  }))
+  .sort((a, b) => b.id - a.id) as Record<string, any>[];
+---
+
+<Layout title="Writings" description="Random thoughts" class="page-flow entries-page">
+  <header class="grid gap-4">
+    <h1 class="page-title">Writings</h1>
+    <p>Random thoughts I guess...</p>
+  </header>
+
+  <div role="list">
+    {writings.map((writing) => <WritingCard {writing} />)}
+  </div>
+</Layout>

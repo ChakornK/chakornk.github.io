@@ -4,10 +4,10 @@ import ChipList from "@/components/ChipList.astro";
 const { project } = Astro.props;
 ---
 
-<div class="project-card group relative" data-project-id={project.id}>
+<div class="entry-card group relative" data-project-id={project.id}>
   <div class="bg-surface-on-background group-hover:bg-highlight hover:bg-highlight absolute inset-0 rounded-xl transition-colors" data-project-bg={project.id}>
   </div>
-  <div class="project-card-media relative z-10 overflow-clip rounded-md">
+  <div class="entry-card-media relative z-10 overflow-clip rounded-md">
     <img
       src={project.thumbnail}
       alt={project.name}
@@ -17,13 +17,13 @@ const { project } = Astro.props;
       data-project-img={project.id}
     />
   </div>
-  <div class="project-card-copy relative">
+  <div class="entry-card-copy relative">
     <h3 class="entry-title" data-project-title={project.id}>{project.name}</h3>
     <p data-project-desc={project.id}>{project.description}</p>
-    <div class="project-card-footer">
+    <div class="entry-card-footer">
       <div data-project-chips={project.id}><ChipList awards={project.awards?.split(/, ?/)} skills={project.skills?.split(/, ?/)} projectId={project.id} /></div>
       <div data-project-links={project.id}><ProjectLinks {...project} /></div>
     </div>
   </div>
-  <a href={`/projects/${project.id}`} class="project-card-link absolute inset-0 z-10 select-none opacity-0" aria-label={project.name}></a>
+  <a href={`/projects/${project.id}`} class="entry-card-link absolute inset-0 z-10 select-none opacity-0" aria-label={project.name}></a>
 </div>

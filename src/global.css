@@ -10,6 +10,7 @@
   );
   --color-text: oklch(0.25 0.067 203.61);
   --color-highlight: oklch(0.7735 0.139 232.66 / 0.1);
+  --color-border: color-mix(in oklch, var(--color-text) 18%, var(--color-background));
   --color-muted: color-mix(in oklch, var(--color-text) 72%, var(--color-background));
 
   --type-display: clamp(2.5rem, 2rem + 2vw, 3.5rem);
@@ -23,7 +24,7 @@
   --leading-body: 1.6;
   --heading-weight: 500;
 
-  --space-section: 3rem;
+  --space-section: 2rem;
   --space-group: 2rem;
   --space-heading: 1rem;
   --space-related: 0.5rem;
@@ -247,13 +248,13 @@ p {
   margin-top: var(--space-related);
 }
 
-.project-list {
-  container: project-list / inline-size;
+.entry-list {
+  container: entry-list / inline-size;
   display: grid;
   gap: var(--space-heading);
 }
 
-.project-card {
+.entry-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
@@ -264,24 +265,24 @@ p {
   line-height: 1.6;
 }
 
-.project-card-media {
+.entry-card-media {
   width: 100%;
   aspect-ratio: 8 / 5;
 }
 
-.project-card-copy {
+.entry-card-copy {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
 /* The transition captures this box, so it must not stretch with the content column. */
-.project-card-copy > .entry-title {
+.entry-card-copy > .entry-title {
   align-self: flex-start;
   max-width: 100%;
 }
 
-.project-card-footer {
+.entry-card-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -290,17 +291,17 @@ p {
   padding-top: 0.5rem;
 }
 
-.project-card-footer > [data-project-chips] {
+.entry-card-footer > [data-project-chips] {
   flex: 1 1 14rem;
   min-width: 0;
 }
 
-.project-card-footer > [data-project-links] {
+.entry-card-footer > [data-project-links] {
   flex-shrink: 0;
   margin-left: auto;
 }
 
-.project-card:has(> .project-card-link:focus-visible) .entry-title {
+.entry-card:has(> .entry-card-link:focus-visible) .entry-title {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -312,7 +313,7 @@ p {
   line-height: 1.5;
 }
 
-.project-title-row {
+.entry-title-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -320,28 +321,24 @@ p {
   gap: 0.75rem 1.5rem;
 }
 
-.project-title-row > .page-title {
+.entry-title-row > .page-title {
   min-width: 0;
   margin: 0;
 }
 
-.project-title-row > :last-child {
+.entry-title-row > :last-child:not(:first-child) {
   flex-shrink: 0;
   margin-left: auto;
 }
 
-.project-summary-block {
+.entry-summary-block {
   padding-block: var(--space-related) var(--space-heading);
 }
 
-.project-summary {
+.entry-summary {
   margin: 0;
   font-size: var(--type-body);
   line-height: 1.6;
-}
-
-#project-content {
-  margin-top: var(--space-group);
 }
 
 main .prose {
@@ -453,8 +450,8 @@ main .prose {
   color: var(--color-muted);
 }
 
-@container project-list (min-width: 34em) {
-  .project-card {
+@container entry-list (min-width: 34em) {
+  .entry-card:has(> .entry-card-media) {
     grid-template-columns: 12rem minmax(0, 1fr);
   }
 }
@@ -509,6 +506,22 @@ main .prose {
   animation-name: fade-out;
   animation-timing-function: ease-in;
   animation-fill-mode: both;
+}
+
+::view-transition-group(writing-bg) {
+  z-index: -1;
+}
+
+/* Fade the painted background while the group resizes so it does not cover the article. */
+::view-transition-image-pair(writing-bg) {
+  background: var(--color-background);
+  animation: fade-out 300ms ease-out both;
+}
+
+/* Paint the uniform background directly instead of scaling transparent snapshots. */
+::view-transition-old(writing-bg),
+::view-transition-new(writing-bg) {
+  display: none;
 }
 
 ::view-transition-old(project-img),
