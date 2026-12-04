@@ -11,7 +11,8 @@ const extMatcher = /\.(png|jpg|jpeg|gif|webp)$/;
 const CACHE_DIR = ".image-cache";
 const REMOTE_CACHE_PATH = "_image-cache";
 
-sharp.cache(false);
+sharp.concurrency(1);
+sharp.simd(true);
 
 const humanReadable = (bytes, decimals = 2) => {
   if (bytes === 0) return "0B";
@@ -32,11 +33,10 @@ const ensureCacheDir = () => {
 };
 
 const getCachedPath = (hash) => path.join(CACHE_DIR, `${hash}.webp`);
-
+const cachedFiles = fs.readdirSync(CACHE_DIR);
 const readFromCache = (hash) => {
-  const cachedPath = getCachedPath(hash);
-  if (fs.existsSync(cachedPath)) {
-    return fs.readFileSync(cachedPath);
+  if (cachedFiles.includes(`${hash}.webp`)) {
+    return fs.readFileSync(getCachedPath(hash));
   }
   return null;
 };
@@ -95,11 +95,10 @@ export const imageOptimizer = ({ width, height, quality = 50, siteUrl }) => ({
       let cacheMisses = 0;
 
       logger.info(`Using ${THREADS} threads`);
-      const threads = Array.from({ length: THREADS }, () => []);
-      let t = 0;
+      const jobs = [];
       await traverse(p, async ({ child, childPath }) => {
         if (child.match(extMatcher)) {
-          threads[(t = (t + 1) % THREADS)].push(async () => {
+          jobs.push(async () => {
             const hash = hashFile(childPath);
             const outputPath = childPath.replace(extMatcher, ".webp");
             const relPath = outputPath.replace(p, "").replaceAll("\\", "/");
@@ -159,11 +158,9 @@ export const imageOptimizer = ({ width, height, quality = 50, siteUrl }) => ({
       });
 
       await Promise.all(
-        threads.map(async (thread) => {
-          for (const job of thread) {
-            await job();
-          }
-        }),
+        Array.from({ length: THREADS }, async () => {
+          while (jobs.length) await jobs.shift()();
+        })
       );
 
       logger.info(`Cache summary: ${localHits} local hits, ${remoteHits} remote hits, ${cacheMisses} misses`);
