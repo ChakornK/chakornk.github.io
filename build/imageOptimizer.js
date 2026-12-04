@@ -32,6 +32,8 @@ const ensureCacheDir = () => {
   fs.mkdirSync(CACHE_DIR, { recursive: true });
 };
 
+ensureCacheDir();
+
 const getCachedPath = (hash) => path.join(CACHE_DIR, `${hash}.avif`);
 const cachedFiles = fs.readdirSync(CACHE_DIR);
 const readFromCache = (hash) => {
@@ -71,8 +73,6 @@ export const imageOptimizer = ({ width, height, quality = 50, siteUrl }) => ({
   hooks: {
     "astro:build:generated": async ({ dir, logger }) => {
       const p = fileURLToPath(dir);
-
-      ensureCacheDir();
 
       if (siteUrl) {
         logger.info(`Remote cache: ${siteUrl}/${REMOTE_CACHE_PATH}/`);
