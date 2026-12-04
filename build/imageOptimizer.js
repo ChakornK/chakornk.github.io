@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const THREADS = os.cpus().length || 4;
-const extMatcher = /\.(png|jpg|jpeg|gif|webp)$/;
+const extMatcher = /\.(png|jpg|jpeg|gif|webp|avif)$/;
 const CACHE_DIR = ".image-cache";
 const REMOTE_CACHE_PATH = "_image-cache";
 
@@ -32,10 +32,10 @@ const ensureCacheDir = () => {
   fs.mkdirSync(CACHE_DIR, { recursive: true });
 };
 
-const getCachedPath = (hash) => path.join(CACHE_DIR, `${hash}.webp`);
+const getCachedPath = (hash) => path.join(CACHE_DIR, `${hash}.avif`);
 const cachedFiles = fs.readdirSync(CACHE_DIR);
 const readFromCache = (hash) => {
-  if (cachedFiles.includes(`${hash}.webp`)) {
+  if (cachedFiles.includes(`${hash}.avif`)) {
     return fs.readFileSync(getCachedPath(hash));
   }
   return null;
@@ -47,7 +47,7 @@ const writeToCache = (hash, buffer) => {
 
 const fetchFromRemote = async (hash, siteUrl) => {
   try {
-    const url = `${siteUrl}/${REMOTE_CACHE_PATH}/${hash}.webp`;
+    const url = `${siteUrl}/${REMOTE_CACHE_PATH}/${hash}.avif`;
     const res = await fetch(url);
     if (!res.ok) return null;
     return Buffer.from(await res.arrayBuffer());
@@ -100,7 +100,7 @@ export const imageOptimizer = ({ width, height, quality = 50, siteUrl }) => ({
         if (child.match(extMatcher)) {
           jobs.push(async () => {
             const hash = hashFile(childPath);
-            const outputPath = childPath.replace(extMatcher, ".webp");
+            const outputPath = childPath.replace(extMatcher, ".avif");
             const relPath = outputPath.replace(p, "").replaceAll("\\", "/");
 
             let buffer = readFromCache(hash);
@@ -140,7 +140,7 @@ export const imageOptimizer = ({ width, height, quality = 50, siteUrl }) => ({
                 resolve(metadata);
               });
             });
-            img.resize({ width, height, fit: "inside" }).webp({ quality, effort: 6, smartDeblock: true, smartSubsample: true });
+            img.resize({ width, height, fit: "inside" }).avif({ quality, effort: 2, tune: "iq" });
 
             await new Promise((resolve) => {
               img.toBuffer({ resolveWithObject: true }).then(({ data: buffer, info: { width, height, size } }) => {
@@ -149,7 +149,7 @@ export const imageOptimizer = ({ width, height, quality = 50, siteUrl }) => ({
                 fs.writeFileSync(outputPath, buffer);
                 dimens[childPath.replace(p, "").replaceAll("\\", "/")] = { width, height };
                 cacheMisses++;
-                logger.info(`${relPath}: ${humanReadable(originalSize)} -> ${humanReadable(size)}`);
+                logger.info(`${relPath}: ${humanReadable(originalSize)} → ${humanReadable(size)} (${(size / originalSize * 100).toFixed(1)}%)`);
                 resolve();
               });
             });
@@ -179,16 +179,16 @@ export const imageOptimizer = ({ width, height, quality = 50, siteUrl }) => ({
           for (const match of matches) {
             const [matchedText] = match;
             if (!dimens[matchedText]) {
-              html = html.replaceAll(matchedText, matchedText.replace(extMatcher, ".webp"));
+              html = html.replaceAll(matchedText, matchedText.replace(extMatcher, ".avif"));
             } else {
               const { width, height } = dimens[matchedText];
-              html = html.replaceAll(`${matchedText}"`, `${matchedText.replace(extMatcher, ".webp")}" width="${width / 2}" height="${height / 2}"`);
+              html = html.replaceAll(`${matchedText}"`, `${matchedText.replace(extMatcher, ".avif")}" width="${width / 2}" height="${height / 2}"`);
             }
           }
           const matches2 = html.matchAll(/(?<=style="background-image: ?url\(\/)[^:]*?(?=\))/g);
           for (const match of matches2) {
             const [matchedText] = match;
-            html = html.replaceAll(matchedText, matchedText.replace(extMatcher, ".webp"));
+            html = html.replaceAll(matchedText, matchedText.replace(extMatcher, ".avif"));
           }
           fs.writeFileSync(childPath, html);
         }
