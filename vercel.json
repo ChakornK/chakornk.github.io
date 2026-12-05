@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/(.*).(webp|woff2)",
+      "source": "/(.*).(avif|woff2)",
       "headers": [
         {
           "key": "cache-control",
