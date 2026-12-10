@@ -100,7 +100,7 @@ Figma:
   color: emerald
   link: https://figma.com
 PixiJS:
-  icon: carbon:code
+  icon: carbon:image
   color: pink
   link: https://pixijs.com
 SQLite:
@@ -131,8 +131,12 @@ Adobe Illustrator:
   icon: simple-icons:adobeillustrator
   color: orange
   link: https://www.adobe.com/products/illustrator.html
+Adobe Photoshop:
+  icon: simple-icons:adobephotoshop
+  color: blue
+  link: https://www.adobe.com/products/photoshop.html
 Motion:
-  icon: carbon:code
+  icon: carbon:fade
   color: yellow
   link: https://motion.dev
 PostgreSQL:
@@ -185,7 +189,7 @@ GLSL:
   color: blue
   link: https://www.khronos.org/opengl/wiki/Core_Language_(GLSL)
 KaTeX:
-  icon: carbon:code
+  icon: simple-icons:latex
   color: green
   link: https://katex.org
 Google OAuth: &google-oauth
@@ -206,7 +210,7 @@ Chrome Extension API:
   color: green
   link: https://developer.chrome.com/docs/extensions/reference/api
 deck.gl:
-  icon: carbon:code
+  icon: carbon:map
   color: cyan
   link: https://deck.gl
 MapLibre GL:
@@ -230,7 +234,7 @@ Snowflake:
   color: sky
   link: https://www.snowflake.com
 Plaid:
-  icon: carbon:code
+  icon: carbon:finance
   color: neutral
   link: https://plaid.com
 Monaco:
@@ -241,3 +245,7 @@ Eruda:
   icon: carbon:code
   color: green
   link: https://eruda.liriliri.io
+Meilisearch:
+  icon: simple-icons:meilisearch
+  color: pink
+  link: https://www.meilisearch.com

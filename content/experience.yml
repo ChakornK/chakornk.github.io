@@ -39,20 +39,31 @@ stack:
     - Solid
     - Tailwind CSS
     - Sass
+    - Motion
+    - PixiJS
+    - deck.gl
+  Backend:
+    - Node.js
+    - Express
+    - MongoDB
+    - PostgreSQL
+    - Redis
+    - Meilisearch
+    - Cloudflare Workers
+  Framework:
     - Next.js
     - Vite
     - Astro
     - Flutter
     - Electron
-  Backend:
-    - Node.js
-    - Express
-    - MongoDB
-    - Redis
-    - Cloudflare Workers
+    - Chrome Extension API
+    - VSCode API
   DevOps:
     - Docker
     - Git
     - GitHub Actions
     - Bash
+  Art:
     - Figma
+    - Adobe Illustrator
+    - Adobe Photoshop
